@@ -23,7 +23,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertSame;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.impl.HttpSolrClientBase;
+import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -64,7 +64,7 @@ public class SolrClientProviderTest {
 
 	@Test
 	public void testSolrClientBaseUrlSetCorrectly() {
-		HttpSolrClientBase solrClient = (HttpSolrClientBase) solrClientProvider.getSolrClient();
+		HttpSolrClient solrClient = (HttpSolrClient) solrClientProvider.getSolrClient();
 		String urlSetInClient = solrClient.getBaseURL();
 		assertEquals(urlSetInClient, baseUrl);
 	}

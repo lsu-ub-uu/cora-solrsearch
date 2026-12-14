@@ -33,7 +33,7 @@
 		<json.version>3.11.0</json.version>
 		<search.version>6.0.0</search.version>
 		<searchstorage.version>3.22.0</searchstorage.version>
-		<solrj.version>9.7.0</solrj.version>
+		<solrj.version>10.1.0</solrj.version>
 		<testutils.version>1.14.0</testutils.version>
 	</properties>
 
