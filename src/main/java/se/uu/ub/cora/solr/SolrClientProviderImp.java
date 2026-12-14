@@ -36,7 +36,7 @@ public final class SolrClientProviderImp implements SolrClientProvider {
 	@Override
 	public SolrClient getSolrClient() {
 		if (solrClient == null) {
-			solrClient = HttpSolrClient.builder(baseUrl).build();
+			solrClient = HttpSolrClient.builder(baseUrl).withDefaultCollection("coracore").build();
 		}
 		return solrClient;
 	}

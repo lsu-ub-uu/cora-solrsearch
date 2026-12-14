@@ -6,9 +6,12 @@
 	be useful, ~ but WITHOUT ANY WARRANTY; without even the implied warranty 
 	of ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the ~ GNU General 
 	Public License for more details. ~ ~ You should have received a copy of the 
-	GNU General Public License ~ along with Cora. If not, see <http://www.gnu.org/licenses />. -->
+	GNU General Public License ~ along with Cora. If not, see
+<http://www.gnu.org/licenses />. -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
@@ -20,10 +23,10 @@
 	<artifactId>solrsearch</artifactId>
 	<version>6.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
-	
+
 
 	<name>solrsearch</name>
- 
+
 	<properties>
 		<logger.version>2.10.0</logger.version>
 		<coradata.version>11.2.0</coradata.version>
@@ -34,15 +37,17 @@
 		<search.version>6.0.0</search.version>
 		<searchstorage.version>3.22.0</searchstorage.version>
 		<solrj.version>10.1.0</solrj.version>
+		<jetty.version>10.1.0</jetty.version>
 		<testutils.version>1.14.0</testutils.version>
 	</properties>
 
 	<scm>
 		<connection>scm:git:https://github.com/lsu-ub-uu/cora-solrsearch.git</connection>
-		<developerConnection>scm:git:https://github.com/lsu-ub-uu/cora-solrsearch.git</developerConnection>
+		<developerConnection>
+			scm:git:https://github.com/lsu-ub-uu/cora-solrsearch.git</developerConnection>
 		<url>https://github.com/lsu-ub-uu/cora-solrsearch.git</url>
-	  <tag>HEAD</tag>
-  </scm>
+		<tag>HEAD</tag>
+	</scm>
 
 	<dependencies>
 		<dependency>
@@ -100,16 +105,22 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-<groupId>org.apache.solr</groupId>
-<artifactId>solr-solrj</artifactId>
-<version>${solrj.version}</version>
-<exclusions>
-<exclusion>
-<groupId>org.apache.solr</groupId>
-<artifactId>solr-solrj-zookeeper</artifactId>
-</exclusion>
-</exclusions>
-</dependency>
+			<groupId>org.apache.solr</groupId>
+			<artifactId>solr-solrj</artifactId>
+			<version>${solrj.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.apache.solr</groupId>
+					<artifactId>solr-solrj-zookeeper</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.solr</groupId>
+			<artifactId>solr-solrj-jetty</artifactId>
+			<version>${jetty.version}</version>
+		</dependency>
+
 		<dependency>
 			<groupId>se.uu.ub.cora</groupId>
 			<artifactId>testutils</artifactId>

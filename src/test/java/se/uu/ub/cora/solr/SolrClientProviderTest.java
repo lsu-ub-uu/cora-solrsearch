@@ -68,4 +68,11 @@ public class SolrClientProviderTest {
 		String urlSetInClient = solrClient.getBaseURL();
 		assertEquals(urlSetInClient, baseUrl);
 	}
+
+	@Test
+	public void testSolrCollectionSetCorrectly() {
+		HttpSolrClient solrClient = (HttpSolrClient) solrClientProvider.getSolrClient();
+		String urlSetInClient = solrClient.getDefaultCollection();
+		assertEquals(urlSetInClient, "coracore");
+	}
 }
