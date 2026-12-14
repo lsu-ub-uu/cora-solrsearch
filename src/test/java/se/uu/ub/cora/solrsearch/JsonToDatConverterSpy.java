@@ -25,7 +25,7 @@ public class JsonToDatConverterSpy implements JsonToDataConverter {
 
 	@Override
 	public Convertible toInstance() {
-		return new DataGroupSpy("someNameInData");
+		return new DataGroupOldSpy("someNameInData");
 	}
 
 }

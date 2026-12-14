@@ -32,8 +32,11 @@ import org.apache.solr.client.solrj.request.SolrQuery;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import se.uu.ub.cora.data.DataAtomic;
 import se.uu.ub.cora.data.DataGroup;
 import se.uu.ub.cora.data.converter.JsonToDataConverterProvider;
+import se.uu.ub.cora.data.spies.DataAtomicSpy;
+import se.uu.ub.cora.data.spies.DataGroupSpy;
 import se.uu.ub.cora.json.parser.JsonObject;
 import se.uu.ub.cora.json.parser.JsonParser;
 import se.uu.ub.cora.json.parser.org.OrgJsonParser;
@@ -110,8 +113,7 @@ public class SolrRecordSearchTest {
 
 		JsonParser jsonParser = new OrgJsonParser();
 		JsonObject jsonValue = (JsonObject) jsonParser.parseString(resultFromSpy);
-		String resultFromSpyAsJsonFormattedString = jsonValue.toJsonFormattedString();
-		return resultFromSpyAsJsonFormattedString;
+		return jsonValue.toJsonFormattedString();
 	}
 
 	private DataGroup createSearchIncludeDataWithSearchTermIdAndValue(
@@ -120,21 +122,20 @@ public class SolrRecordSearchTest {
 		DataGroup include = searchData.getFirstGroupWithNameInData("include");
 		DataGroup includePart = include.getFirstGroupWithNameInData("includePart");
 		for (String searchTerm : searchTerms.keySet()) {
-			includePart.addChild(new DataAtomicSpy(searchTerm, searchTerms.get(searchTerm)));
+			includePart.addChild(new OldDataAtomicSpy(searchTerm, searchTerms.get(searchTerm)));
 		}
 		return searchData;
 	}
 
 	private DataGroup createSearchDataGroupWithMinimumNecessaryParts() {
-		DataGroup searchData = createMinimumSearchData();
-		return searchData;
+		return createMinimumSearchData();
 	}
 
 	private DataGroup createMinimumSearchData() {
-		DataGroup searchData = new DataGroupSpy("bookSearch");
-		DataGroup include = new DataGroupSpy("include");
+		DataGroup searchData = new DataGroupOldSpy("bookSearch");
+		DataGroup include = new DataGroupOldSpy("include");
 		searchData.addChild(include);
-		DataGroup includePart = new DataGroupSpy("includePart");
+		DataGroup includePart = new DataGroupOldSpy("includePart");
 		include.addChild(includePart);
 		return searchData;
 	}
@@ -209,7 +210,7 @@ public class SolrRecordSearchTest {
 	public void testSearchWithLimitOnRows() {
 		int rows = 2;
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("rows", String.valueOf(rows)));
+		searchData.addChild(new OldDataAtomicSpy("rows", String.valueOf(rows)));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -221,7 +222,7 @@ public class SolrRecordSearchTest {
 	public void testSearchWithOtherLimitOnRows() {
 		int rows = 5;
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("rows", String.valueOf(rows)));
+		searchData.addChild(new OldDataAtomicSpy("rows", String.valueOf(rows)));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -232,7 +233,7 @@ public class SolrRecordSearchTest {
 	@Test
 	public void testSearchWhenRowsNotAnInt() {
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("rows", "notAnInt"));
+		searchData.addChild(new OldDataAtomicSpy("rows", "notAnInt"));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -244,7 +245,7 @@ public class SolrRecordSearchTest {
 	public void testSearchFromStartPosition() {
 		int start = 2;
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("start", String.valueOf(start)));
+		searchData.addChild(new OldDataAtomicSpy("start", String.valueOf(start)));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -257,7 +258,7 @@ public class SolrRecordSearchTest {
 	public void testSearchFromOtherStartPosition() {
 		int start = 7;
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("start", String.valueOf(start)));
+		searchData.addChild(new OldDataAtomicSpy("start", String.valueOf(start)));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -268,7 +269,7 @@ public class SolrRecordSearchTest {
 	@Test
 	public void testSearchFromStartPositionStartNotAnInt() {
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("start", "notAnInt"));
+		searchData.addChild(new OldDataAtomicSpy("start", "notAnInt"));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -282,8 +283,8 @@ public class SolrRecordSearchTest {
 		int start = 42;
 		int rows = 23;
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("start", String.valueOf(start)));
-		searchData.addChild(new DataAtomicSpy("rows", String.valueOf(rows)));
+		searchData.addChild(new OldDataAtomicSpy("start", String.valueOf(start)));
+		searchData.addChild(new OldDataAtomicSpy("rows", String.valueOf(rows)));
 
 		solrSearch.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
 
@@ -300,8 +301,8 @@ public class SolrRecordSearchTest {
 		queryResponse.noOfDocumentsToReturn = rows;
 
 		DataGroup searchData = createMinimumSearchData();
-		searchData.addChild(new DataAtomicSpy("start", String.valueOf(start)));
-		searchData.addChild(new DataAtomicSpy("rows", String.valueOf(rows)));
+		searchData.addChild(new OldDataAtomicSpy("start", String.valueOf(start)));
+		searchData.addChild(new OldDataAtomicSpy("rows", String.valueOf(rows)));
 
 		SearchResult result = solrSearch
 				.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
@@ -436,6 +437,66 @@ public class SolrRecordSearchTest {
 		assertEquals(solrQueryCreated.getQuery(), "author_s:(Eriksson) AND title_s:(Uppsala)");
 		String[] createdFilterQueries = solrQueryCreated.getFilterQueries();
 		assertEquals(createdFilterQueries[0], "type:someRecordType");
+	}
 
+	@Test
+	public void testSearchOneParameterWithOneSort() {
+		Map<String, String> searchTerms = createSearchTerms("titleSearchTerm", "A title");
+		DataGroupSpy searchData = createSearchIncludeDataWithSearchTermIdAndValueNew(searchTerms);
+		addSort(searchData);
+
+		SearchResult searchResult = solrSearch
+				.searchUsingListOfRecordTypesToSearchInAndSearchData(emptyList, searchData);
+
+		assertNotNull(searchResult.listOfDataGroups);
+		String resultFromSpyAsJsonFormattedString = getResultFromSpyAsJsonFormattedString();
+
+		JsonObject jsonObject = (JsonObject) jsonToDataConverterFactory.jsonValue;
+		jsonObject.toJsonFormattedString();
+		assertEquals(jsonObject.toJsonFormattedString(), resultFromSpyAsJsonFormattedString);
+
+		SolrQuery solrQueryCreated = (SolrQuery) solrClientSpy.params;
+		assertEquals(solrQueryCreated.getQuery(), "title_s:(A title)");
+
+		assertEquals(searchStorage.searchTermIds.get(0), "titleSearchTerm");
+		assertEquals(searchStorage.collectIndexTermIds.get(0), "titleIndexTerm");
+		assertEquals((int) solrQueryCreated.getRows(), 100);
+	}
+
+	private void addSort(DataGroupSpy searchData) {
+		// term
+		DataAtomicSpy term1 = new DataAtomicSpy();
+		term1.MRV.setDefaultReturnValuesSupplier("getNameInData", () -> "term1");
+		term1.MRV.setDefaultReturnValuesSupplier("getValue", () -> "value1");
+		term1.MRV.setSpecificReturnValuesSupplier("getAttribute", () -> "asc", "direction");
+		// sort
+		DataGroupSpy sort = new DataGroupSpy();
+		sort.MRV.setSpecificReturnValuesSupplier("getChildrenOfType", () -> List.of(term1),
+				DataAtomic.class);
+
+		searchData.MRV.setSpecificReturnValuesSupplier("getFirstGroupWithNameInData", () -> sort,
+				"sort");
+	}
+
+	private DataGroupSpy createSearchIncludeDataWithSearchTermIdAndValueNew(
+			Map<String, String> searchTerms) {
+		DataGroupSpy includePart = new DataGroupSpy();
+		List<DataAtomicSpy> children = new ArrayList<>();
+		for (String searchTerm : searchTerms.keySet()) {
+			DataAtomicSpy term = new DataAtomicSpy();
+			term.MRV.setDefaultReturnValuesSupplier("getNameInData", () -> searchTerm);
+			term.MRV.setDefaultReturnValuesSupplier("getValue", () -> searchTerms.get(searchTerm));
+			children.add(term);
+		}
+		includePart.MRV.setDefaultReturnValuesSupplier("getChildren", () -> children);
+
+		DataGroupSpy include = new DataGroupSpy();
+		include.MRV.setSpecificReturnValuesSupplier("getFirstGroupWithNameInData",
+				() -> includePart, "includePart");
+
+		DataGroupSpy search = new DataGroupSpy();
+		search.MRV.setSpecificReturnValuesSupplier("getFirstGroupWithNameInData", () -> include,
+				"include");
+		return search;
 	}
 }

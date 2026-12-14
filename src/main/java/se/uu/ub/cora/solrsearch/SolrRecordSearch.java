@@ -96,6 +96,7 @@ public final class SolrRecordSearch implements RecordSearch {
 		solrQuery.setStart(start - 1);
 		addRecordTypesToFilterQuery(recordTypes);
 		addSearchTermsToQuery(searchData);
+		addSortToQuery(searchData);
 		return searchInSolr();
 	}
 

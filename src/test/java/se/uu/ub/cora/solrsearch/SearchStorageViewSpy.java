@@ -43,34 +43,34 @@ public class SearchStorageViewSpy implements SearchStorageView {
 	}
 
 	private DataChild createLinkedOnWithIndexTermId(String indexTermId) {
-		DataGroup indexTerm = new DataGroupSpy("linkedOn");
-		indexTerm.addChild(new DataAtomicSpy("linkedRecordType", "collectIndexTerm"));
-		indexTerm.addChild(new DataAtomicSpy("linkedRecordId", indexTermId));
+		DataGroup indexTerm = new DataGroupOldSpy("linkedOn");
+		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordType", "collectIndexTerm"));
+		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordId", indexTermId));
 		return indexTerm;
 	}
 
 	private DataChild createSearchInRecordTypeWithRecordTypeId(String recordTypeId) {
-		DataGroup searchInRecordType = new DataGroupSpy("searchInRecordType");
-		searchInRecordType.addChild(new DataAtomicSpy("linkedRecordType", "recordType"));
-		searchInRecordType.addChild(new DataAtomicSpy("linkedRecordId", recordTypeId));
+		DataGroup searchInRecordType = new DataGroupOldSpy("searchInRecordType");
+		searchInRecordType.addChild(new OldDataAtomicSpy("linkedRecordType", "recordType"));
+		searchInRecordType.addChild(new OldDataAtomicSpy("linkedRecordId", recordTypeId));
 		return searchInRecordType;
 	}
 
 	private DataAtomic createSearchTermType(String searchTermType) {
-		return new DataAtomicSpy("searchTermType", searchTermType);
+		return new OldDataAtomicSpy("searchTermType", searchTermType);
 	}
 
 	private DataGroup createIndexTermWithIndexTermId(String indexTermId) {
-		DataGroup indexTerm = new DataGroupSpy("indexTerm");
-		indexTerm.addChild(new DataAtomicSpy("linkedRecordType", "collectIndexTerm"));
-		indexTerm.addChild(new DataAtomicSpy("linkedRecordId", indexTermId));
+		DataGroup indexTerm = new DataGroupOldSpy("indexTerm");
+		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordType", "collectIndexTerm"));
+		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordId", indexTermId));
 		return indexTerm;
 	}
 
 	private DataGroup createSearchTermWithId(String searchTermId) {
-		DataGroup searchTerm = new DataGroupSpy("searchTerm");
-		DataGroup recordInfo = new DataGroupSpy("recordInfo");
-		recordInfo.addChild(new DataAtomicSpy("id", searchTermId));
+		DataGroup searchTerm = new DataGroupOldSpy("searchTerm");
+		DataGroup recordInfo = new DataGroupOldSpy("recordInfo");
+		recordInfo.addChild(new OldDataAtomicSpy("id", searchTermId));
 		searchTerm.addChild(recordInfo);
 		return searchTerm;
 	}
@@ -79,24 +79,24 @@ public class SearchStorageViewSpy implements SearchStorageView {
 	public DataGroup getCollectIndexTerm(String collectIndexTermId) {
 		collectIndexTermIds.add(collectIndexTermId);
 
-		DataGroup titleIndexTerm = new DataGroupSpy("collectTerm");
-		DataGroup extraData = new DataGroupSpy("extraData");
+		DataGroup titleIndexTerm = new DataGroupOldSpy("collectTerm");
+		DataGroup extraData = new DataGroupOldSpy("extraData");
 		titleIndexTerm.addChild(extraData);
 		if ("titleIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new DataAtomicSpy("indexFieldName", "title"));
-			extraData.addChild(new DataAtomicSpy("indexType", indexTypeToReturn));
+			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "title"));
+			extraData.addChild(new OldDataAtomicSpy("indexType", indexTypeToReturn));
 		}
 		if ("authorIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new DataAtomicSpy("indexFieldName", "author"));
-			extraData.addChild(new DataAtomicSpy("indexType", indexTypeToReturn));
+			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "author"));
+			extraData.addChild(new OldDataAtomicSpy("indexType", indexTypeToReturn));
 		}
 		if ("linkedTextIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new DataAtomicSpy("indexFieldName", "textId"));
-			extraData.addChild(new DataAtomicSpy("indexType", "indexTypeString"));
+			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "textId"));
+			extraData.addChild(new OldDataAtomicSpy("indexType", "indexTypeString"));
 		}
 		if ("swedishIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new DataAtomicSpy("indexFieldName", "swedish"));
-			extraData.addChild(new DataAtomicSpy("indexType", "indexTypeText"));
+			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "swedish"));
+			extraData.addChild(new OldDataAtomicSpy("indexType", "indexTypeText"));
 		}
 
 		return titleIndexTerm;
