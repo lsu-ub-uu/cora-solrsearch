@@ -21,11 +21,9 @@ package se.uu.ub.cora.solr;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertSame;
-import static org.testng.Assert.assertTrue;
-
-import java.lang.reflect.Field;
 
 import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.impl.HttpSolrClientBase;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -45,7 +43,7 @@ public class SolrClientProviderTest {
 	}
 
 	@Test
-	public void testGetBaseURL() throws Exception {
+	public void testGetBaseURL() {
 		assertEquals(solrClientProvider.getBaseURL(), baseUrl);
 	}
 
@@ -66,17 +64,8 @@ public class SolrClientProviderTest {
 
 	@Test
 	public void testSolrClientBaseUrlSetCorrectly() {
-		SolrClient solrClient = solrClientProvider.getSolrClient();
-		String urlSetInClient = null;
-		try {
-			Field f;
-			f = solrClient.getClass().getDeclaredField("baseUrl");
-			f.setAccessible(true);
-			urlSetInClient = (String) f.get(solrClient);
-		} catch (Exception e) {
-			// if exception fail test
-			assertTrue(false);
-		}
+		HttpSolrClientBase solrClient = (HttpSolrClientBase) solrClientProvider.getSolrClient();
+		String urlSetInClient = solrClient.getBaseURL();
 		assertEquals(urlSetInClient, baseUrl);
 	}
 }

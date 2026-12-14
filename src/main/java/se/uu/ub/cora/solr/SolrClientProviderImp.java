@@ -19,7 +19,7 @@
 package se.uu.ub.cora.solr;
 
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.apache.solr.client.solrj.impl.Http2SolrClient;
 
 public final class SolrClientProviderImp implements SolrClientProvider {
 	private String baseUrl;
@@ -36,7 +36,7 @@ public final class SolrClientProviderImp implements SolrClientProvider {
 	@Override
 	public SolrClient getSolrClient() {
 		if (solrClient == null) {
-			solrClient = new HttpSolrClient.Builder(baseUrl).build();
+			solrClient = new Http2SolrClient.Builder(baseUrl).build();
 		}
 		return solrClient;
 	}

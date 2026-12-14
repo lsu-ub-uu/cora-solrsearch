@@ -14,7 +14,7 @@ public class DataToJsonConverterFactorySpy implements DataToJsonConverterFactory
 	public DataToJsonConverterFactorySpy() {
 		MCR.useMRV(MRV);
 		MRV.setDefaultReturnValuesSupplier("factorUsingConvertible", DataToJsonConverterSpy::new);
-		MRV.setDefaultReturnValuesSupplier("factorUsingBaseUrlAndRecordUrlAndConvertible",
+		MRV.setDefaultReturnValuesSupplier("factorUsingBaseUrlAndConvertible",
 				DataToJsonConverterSpy::new);
 		MRV.setDefaultReturnValuesSupplier("factorUsingConvertibleAndExternalUrls",
 				DataToJsonConverterSpy::new);
@@ -26,10 +26,10 @@ public class DataToJsonConverterFactorySpy implements DataToJsonConverterFactory
 	}
 
 	@Override
-	public DataToJsonConverter factorUsingBaseUrlAndRecordUrlAndConvertible(String baseUrl,
-			String recordUrl, Convertible convertible) {
-		return (DataToJsonConverter) MCR.addCallAndReturnFromMRV("baseUrl", baseUrl, "recordUrl",
-				recordUrl, "convertible", convertible);
+	public DataToJsonConverter factorUsingBaseUrlAndConvertible(String baseUrl,
+			Convertible convertible) {
+		return (DataToJsonConverter) MCR.addCallAndReturnFromMRV("baseUrl", baseUrl, "convertible",
+				convertible);
 	}
 
 	@Override
