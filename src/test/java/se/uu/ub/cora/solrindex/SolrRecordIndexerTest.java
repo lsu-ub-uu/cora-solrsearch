@@ -82,7 +82,7 @@ public class SolrRecordIndexerTest {
 
 		recordIndexer.indexData(RECORD_TYPE, RECORD_ID, indexTerms, dataRecordGroup);
 
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		SolrInputDocument created = solrClientSpy.document;
 
@@ -99,7 +99,7 @@ public class SolrRecordIndexerTest {
 		List<IndexTerm> indexTerms = createEmptyIndexTermList();
 		recordIndexer.indexData(RECORD_TYPE, RECORD_ID, indexTerms, new DataRecordGroupSpy());
 
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		SolrInputDocument created = solrClientSpy.document;
 
@@ -130,7 +130,7 @@ public class SolrRecordIndexerTest {
 	}
 
 	private SolrInputDocument getCreatedDocument() {
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 		SolrInputDocument created = solrClientSpy.document;
 		return created;
 	}
@@ -152,7 +152,7 @@ public class SolrRecordIndexerTest {
 
 	@Test
 	public void testIndexDataCommittedToSolr() {
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 		assertEquals(solrClientSpy.committed, false);
 
 		List<IndexTerm> indexTerms = createCollectedDataWithOneCollectedIndexDataTerm();
@@ -170,7 +170,7 @@ public class SolrRecordIndexerTest {
 
 		recordIndexer.indexData(RECORD_TYPE, RECORD_ID, indexTerms, dataRecordGroup);
 
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		SolrInputDocument created = solrClientSpy.document;
 
@@ -190,7 +190,7 @@ public class SolrRecordIndexerTest {
 
 		recordIndexer.indexData(RECORD_TYPE, RECORD_ID, indexTerms, dataRecordGroup);
 
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		SolrInputDocument created = solrClientSpy.document;
 
@@ -229,7 +229,7 @@ public class SolrRecordIndexerTest {
 
 	@Test
 	public void testDeleteFromIndex() {
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		recordIndexer.deleteFromIndex("someType", "someId");
 
@@ -280,7 +280,7 @@ public class SolrRecordIndexerTest {
 		indexTerms.add(indexTerm);
 
 		recordIndexer.indexData(RECORD_TYPE, RECORD_ID, indexTerms, dataRecordGroup);
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 		SolrInputDocument created = solrClientSpy.document;
 		return created;
 	}
@@ -311,7 +311,7 @@ public class SolrRecordIndexerTest {
 		recordIndexer.indexDataWithoutExplicitCommit(RECORD_TYPE, RECORD_ID, indexTerms,
 				dataRecordGroup);
 
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 
 		SolrInputDocument created = solrClientSpy.document;
 
@@ -333,7 +333,7 @@ public class SolrRecordIndexerTest {
 
 	@Test
 	public void testIndexDataNOTCommittedToSolrWhenNoExplicitCommit() {
-		SolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
+		OldSolrClientSpy solrClientSpy = ((SolrClientProviderSpy) solrClientProvider).solrClientSpy;
 		assertEquals(solrClientSpy.committed, false);
 		List<IndexTerm> indexTerms = createCollectedDataWithOneCollectedIndexDataTerm();
 

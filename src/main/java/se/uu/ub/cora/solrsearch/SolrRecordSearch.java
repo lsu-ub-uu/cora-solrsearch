@@ -26,11 +26,13 @@ import java.util.List;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.SolrQuery.ORDER;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 
 import se.uu.ub.cora.data.DataAtomic;
+import se.uu.ub.cora.data.DataAttribute;
 import se.uu.ub.cora.data.DataChild;
 import se.uu.ub.cora.data.DataGroup;
 import se.uu.ub.cora.data.converter.JsonToDataConverter;
@@ -45,6 +47,11 @@ import se.uu.ub.cora.solr.SolrClientProvider;
 
 public final class SolrRecordSearch implements RecordSearch {
 
+	private static final String DIRECTION = "direction";
+	private static final String ID = "id";
+	private static final String SCORE = "score";
+	private static final String DEFAULT = "default";
+	private static final String SORT = "sort";
 	private static final int DEFAULT_START = 1;
 	private static final String START_STRING = "start";
 	private static final int DEFAULT_NUMBER_OF_ROWS_TO_RETURN = 100;
@@ -96,7 +103,7 @@ public final class SolrRecordSearch implements RecordSearch {
 		solrQuery.setStart(start - 1);
 		addRecordTypesToFilterQuery(recordTypes);
 		addSearchTermsToQuery(searchData);
-		addSortToQuery(searchData);
+		possiblyAddSortToQuery(searchData);
 		return searchInSolr();
 	}
 
@@ -111,7 +118,7 @@ public final class SolrRecordSearch implements RecordSearch {
 	private int getRowsAsIntOrDefault(DataGroup searchData) {
 		try {
 			return Integer.parseInt(searchData.getFirstAtomicValueWithNameInData("rows"));
-		} catch (NumberFormatException e) {
+		} catch (NumberFormatException _) {
 			return DEFAULT_NUMBER_OF_ROWS_TO_RETURN;
 		}
 	}
@@ -126,7 +133,7 @@ public final class SolrRecordSearch implements RecordSearch {
 	private int getStartValueAsIntOrDefault(DataGroup searchData) {
 		try {
 			return Integer.parseInt(searchData.getFirstAtomicValueWithNameInData(START_STRING));
-		} catch (NumberFormatException e) {
+		} catch (NumberFormatException _) {
 			return DEFAULT_START;
 		}
 	}
@@ -231,17 +238,14 @@ public final class SolrRecordSearch implements RecordSearch {
 	}
 
 	private String chooseSuffixFromIndexType(String indexType) {
-		if ("indexTypeString".equals(indexType)) {
-			return "_s";
-		} else if ("indexTypeBoolean".equals(indexType)) {
-			return "_b";
-		} else if ("indexTypeDate".equals(indexType)) {
-			return "_dt";
-		} else if ("indexTypeNumber".equals(indexType)) {
-			return "_l";
-		} else {
-			return "_t";
-		}
+		return switch (indexType) {
+		case "indexTypeString" -> "_s";
+		case "indexTypeBoolean" -> "_b";
+		case "indexTypeDate" -> "_dt";
+		case "indexTypeNumber" -> "_l";
+		case "indexTypeTextSort" -> "_tsort";
+		default -> "_t";
+		};
 	}
 
 	private List<DataChild> getChildElementsFromIncludePartOfSearch(DataGroup searchData) {
@@ -258,6 +262,61 @@ public final class SolrRecordSearch implements RecordSearch {
 	private String getLinkedOnFromSearchTermDataGroup(DataGroup searchTerm) {
 		DataGroup indexTerm = searchTerm.getFirstGroupWithNameInData("linkedOn");
 		return indexTerm.getFirstAtomicValueWithNameInData(LINKED_RECORD_ID);
+	}
+
+	private void possiblyAddSortToQuery(DataGroup searchData) {
+		if (searchData.containsChildOfTypeAndName(DataGroup.class, SORT)) {
+			addSortToQuery(searchData);
+		}
+	}
+
+	private void addSortToQuery(DataGroup searchData) {
+		DataGroup sort = searchData.getFirstGroupWithNameInData(SORT);
+		possiblyAddSortTerms(sort);
+		possiblyAddDefaultSort(sort);
+	}
+
+	private void possiblyAddSortTerms(DataGroup sort) {
+		List<DataAtomic> children = sort.getChildrenOfTypeAndName(DataAtomic.class, SORT);
+		for (DataAtomic term : children) {
+			String field = getIndexTermIdForTerm(term);
+			ORDER order = getOrderFromTerm(term);
+			solrQuery.addSort(field, order);
+		}
+	}
+
+	private void possiblyAddDefaultSort(DataGroup sort) {
+		if (sort.containsChildOfTypeAndName(DataAtomic.class, DEFAULT)) {
+			DataAtomic term = sort.getFirstChildOfTypeAndName(DataAtomic.class, DEFAULT);
+			String field = getIndexTermIdForTerm(term);
+			ORDER order = getOrderFromTerm(term);
+			solrQuery.addSort(field, order);
+		}
+	}
+
+	private String getIndexTermIdForTerm(DataAtomic term) {
+		if (isBuiltInScore(term)) {
+			return SCORE;
+		}
+		if (isBuiltInId(term)) {
+			return ID;
+		}
+		DataGroup collectIndexTerm = searchStorageView.getCollectIndexTerm(term.getValue());
+		return extractFieldName(collectIndexTerm);
+	}
+
+	private boolean isBuiltInScore(DataAtomic term) {
+		return SCORE.equals(term.getValue());
+	}
+
+	private boolean isBuiltInId(DataAtomic term) {
+		return ID.equals(term.getValue());
+	}
+
+	private ORDER getOrderFromTerm(DataAtomic term) {
+		DataAttribute attributeValue = term.getAttribute(DIRECTION);
+		String direction = attributeValue.getValue();
+		return "asc".equals(direction) ? SolrQuery.ORDER.asc : SolrQuery.ORDER.desc;
 	}
 
 	private SearchResult searchInSolr() throws SolrServerException, IOException {

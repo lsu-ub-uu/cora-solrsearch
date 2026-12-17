@@ -29,11 +29,11 @@ import se.uu.ub.cora.data.DataChild;
 import se.uu.ub.cora.data.DataChildFilter;
 import se.uu.ub.cora.data.DataGroup;
 
-public class DataGroupOldSpy implements DataGroup {
+public class OldDataGroupSpy implements DataGroup {
 	public String nameInData;
 	public List<DataChild> children = new ArrayList<>();
 
-	public DataGroupOldSpy(String nameInData) {
+	public OldDataGroupSpy(String nameInData) {
 		this.nameInData = nameInData;
 	}
 

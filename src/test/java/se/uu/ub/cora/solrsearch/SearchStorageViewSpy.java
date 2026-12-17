@@ -1,105 +1,47 @@
+/*
+ * Copyright 2026 Uppsala University Library
+ *
+ * This file is part of Cora.
+ *
+ *     Cora is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, either version 3 of the License, or
+ *     (at your option) any later version.
+ *
+ *     Cora is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with Cora.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package se.uu.ub.cora.solrsearch;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import se.uu.ub.cora.data.DataAtomic;
-import se.uu.ub.cora.data.DataChild;
 import se.uu.ub.cora.data.DataGroup;
+import se.uu.ub.cora.data.spies.DataGroupSpy;
 import se.uu.ub.cora.searchstorage.SearchStorageView;
+import se.uu.ub.cora.testutils.mcr.MethodCallRecorder;
+import se.uu.ub.cora.testutils.mrv.MethodReturnValues;
 
 public class SearchStorageViewSpy implements SearchStorageView {
+	public MethodCallRecorder MCR = new MethodCallRecorder();
+	public MethodReturnValues MRV = new MethodReturnValues();
 
-	public List<String> searchTermIds = new ArrayList<>();
-	public String indexTypeToReturn = "indexTypeString";
-
-	public List<String> collectIndexTermIds = new ArrayList<>();
+	public SearchStorageViewSpy() {
+		MCR.useMRV(MRV);
+		MRV.setDefaultReturnValuesSupplier("getSearchTerm", DataGroupSpy::new);
+		MRV.setDefaultReturnValuesSupplier("getCollectIndexTerm", DataGroupSpy::new);
+	}
 
 	@Override
 	public DataGroup getSearchTerm(String searchTermId) {
-		searchTermIds.add(searchTermId);
-
-		DataGroup searchTerm = createSearchTermWithId(searchTermId);
-		if ("titleSearchTerm".equals(searchTermId)) {
-			searchTerm.addChild(createIndexTermWithIndexTermId("titleIndexTerm"));
-			searchTerm.addChild(createSearchTermType("final"));
-		}
-		if ("anUnindexedTerm".equals(searchTermId)) {
-			searchTerm.addChild(createIndexTermWithIndexTermId("titleIndexTerm"));
-			searchTerm.addChild(createSearchTermType("final"));
-		}
-		if ("linkedTextSearchTerm".equals(searchTermId)) {
-			searchTerm.addChild(createSearchTermType("linkedData"));
-			searchTerm.addChild(createLinkedOnWithIndexTermId("linkedTextIndexTerm"));
-			searchTerm.addChild(createSearchInRecordTypeWithRecordTypeId("coraText"));
-			searchTerm.addChild(createIndexTermWithIndexTermId("swedishIndexTerm"));
-
-		}
-		if ("authorSearchTerm".equals(searchTermId)) {
-			searchTerm.addChild(createIndexTermWithIndexTermId("authorIndexTerm"));
-			searchTerm.addChild(createSearchTermType("final"));
-		}
-		return searchTerm;
-	}
-
-	private DataChild createLinkedOnWithIndexTermId(String indexTermId) {
-		DataGroup indexTerm = new DataGroupOldSpy("linkedOn");
-		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordType", "collectIndexTerm"));
-		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordId", indexTermId));
-		return indexTerm;
-	}
-
-	private DataChild createSearchInRecordTypeWithRecordTypeId(String recordTypeId) {
-		DataGroup searchInRecordType = new DataGroupOldSpy("searchInRecordType");
-		searchInRecordType.addChild(new OldDataAtomicSpy("linkedRecordType", "recordType"));
-		searchInRecordType.addChild(new OldDataAtomicSpy("linkedRecordId", recordTypeId));
-		return searchInRecordType;
-	}
-
-	private DataAtomic createSearchTermType(String searchTermType) {
-		return new OldDataAtomicSpy("searchTermType", searchTermType);
-	}
-
-	private DataGroup createIndexTermWithIndexTermId(String indexTermId) {
-		DataGroup indexTerm = new DataGroupOldSpy("indexTerm");
-		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordType", "collectIndexTerm"));
-		indexTerm.addChild(new OldDataAtomicSpy("linkedRecordId", indexTermId));
-		return indexTerm;
-	}
-
-	private DataGroup createSearchTermWithId(String searchTermId) {
-		DataGroup searchTerm = new DataGroupOldSpy("searchTerm");
-		DataGroup recordInfo = new DataGroupOldSpy("recordInfo");
-		recordInfo.addChild(new OldDataAtomicSpy("id", searchTermId));
-		searchTerm.addChild(recordInfo);
-		return searchTerm;
+		return (DataGroup) MCR.addCallAndReturnFromMRV("searchTermId", searchTermId);
 	}
 
 	@Override
 	public DataGroup getCollectIndexTerm(String collectIndexTermId) {
-		collectIndexTermIds.add(collectIndexTermId);
-
-		DataGroup titleIndexTerm = new DataGroupOldSpy("collectTerm");
-		DataGroup extraData = new DataGroupOldSpy("extraData");
-		titleIndexTerm.addChild(extraData);
-		if ("titleIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "title"));
-			extraData.addChild(new OldDataAtomicSpy("indexType", indexTypeToReturn));
-		}
-		if ("authorIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "author"));
-			extraData.addChild(new OldDataAtomicSpy("indexType", indexTypeToReturn));
-		}
-		if ("linkedTextIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "textId"));
-			extraData.addChild(new OldDataAtomicSpy("indexType", "indexTypeString"));
-		}
-		if ("swedishIndexTerm".equals(collectIndexTermId)) {
-			extraData.addChild(new OldDataAtomicSpy("indexFieldName", "swedish"));
-			extraData.addChild(new OldDataAtomicSpy("indexType", "indexTypeText"));
-		}
-
-		return titleIndexTerm;
+		return (DataGroup) MCR.addCallAndReturnFromMRV("collectIndexTermId", collectIndexTermId);
 	}
 
 }
